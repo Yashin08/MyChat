@@ -1,0 +1,27 @@
+services:
+  backend:
+    image: socimp-backend
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+  db:
+    image: mysql:9.5.0
+    environment:
+      MYSQL_ROOT_PASSWORD: socImp
+      MYSQL_DATABASE: mychat
+    ports:
+      - "3306:3306"
+    volumes:
+      - socImp:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  socImp:
